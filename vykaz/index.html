@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+<title>Výkaz a plán práce, DRACI Brno</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#5c5c5c,#a9a9a9);--lin:light-dark(#dcdcdc,#333);--sf:light-dark(#f3f3f3,#1d1d1d);--ok:light-dark(#17663a,#7fd6a0);--okb:light-dark(#e0f3e7,#15301f);--er:light-dark(#a81414,#ff9b93);--erb:light-dark(#fde6e4,#3d1715);--wa:light-dark(#7a4b00,#f2c265);--wab:light-dark(#fdf0d2,#352708)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px}main{padding-bottom:130px}
+h1{font-size:24px;line-height:1.2;margin:8px 0 4px}h2{font-size:18px;margin:28px 0 8px}p{margin:0 0 12px}.m{color:var(--mut);font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--lin);border-radius:8px;padding:9px 12px;min-height:44px}
+button{cursor:pointer}button.p{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.r{border-top:1px solid var(--lin);padding:12px 0}.r>div:first-child{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.r b{display:block}
+.h{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.h button{margin-top:6px;font-size:14px;padding:6px 10px}
+.b{display:inline-block;font-size:13px;border-radius:5px;padding:2px 7px;margin-top:5px}.ok{background:var(--okb);color:var(--ok)}.er{background:var(--erb);color:var(--er)}.wa{background:var(--wab);color:var(--wa)}
+.nt{border-radius:8px;padding:10px 12px;font-size:14px;margin:10px 0 0}.ed{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:10px}.ed label{font-size:13px;color:var(--mut);display:grid;gap:3px}.ed input{width:112px}
+.ft{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--lin)}.ft>div{max-width:620px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}.ft b{font-size:18px;display:block}
+details{margin-top:24px}summary{cursor:pointer;padding:10px 0;font-weight:600}.ck{display:flex;gap:10px;margin:20px 0;align-items:flex-start}.ck input{min-height:0;width:22px;height:22px;flex:none;margin:1px 0}
+textarea{width:100%;min-height:80px}
+a.p{display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;background:var(--ink);color:var(--bg);border-radius:8px;font-weight:600;text-decoration:none}pre{white-space:pre-wrap;background:var(--sf);padding:12px;border-radius:8px;font-size:14px}</style></head><body>
+<main id="m"></main><div class="ft" id="ft" hidden></div>
+<script>
+// Stránka nic neukládá ani nikam neposílá. Údaje jsou jen v odkazu za znakem #, výkaz odchází e-mailem trenéra na KAM.
+// Odkaz: base64url(JSON {t:'v'|'p', m:'RRRR-MM', f:firma, j:jméno, s:předmět, c:[činnosti], l:[místa], r:'DD,HHMM,HHMM,c,l,A|N|U|H;…'}), U = nepotvrzeno, H = jen hráč
+const KAM='pro@draci.cz';
+const MN=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'],DN=['ne','po','út','st','čt','pá','so'];
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mi=t=>+t.slice(0,2)*60+ +t.slice(3),hh=n=>String(Math.round(n*100)/100).replace('.',',')+' h',dt=d=>{const x=new Date(d+'T12:00');return `${DN[x.getDay()]} ${x.getDate()}. ${x.getMonth()+1}.`};
+let X=null,R=[],H=[],otv=null,pz='',okk=false,hot=0,err='';
+function cti(){try{const q=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/'),b=atob(q),o=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+ if(!/^[vp]$/.test(o.t)||!/^20\d\d-(0[1-9]|1[0-2])$/.test(o.m)||!o.j||!o.s)return;const cas=x=>/^\d{4}$/.test(x)?x.slice(0,2)+':'+x.slice(2):'';
+ const A=(o.r?o.r.split(';'):[]).map(z=>{const[d,a,b,c,l,u]=z.split(',');return{d:`${o.m}-${d}`,od:cas(a),do:cas(b),c:String(o.c[c]??''),m:String(o.l[l]??''),u}});
+ H=A.filter(r=>r.u==='H');R=A.filter(r=>r.u!=='H').map(r=>{const p=r.u==='A'||o.t==='p'&&r.u!=='N';return{...r,vo:p?r.od:'',vd:p?r.do:''}});X=o}catch(e){}}
+const mt=()=>MN[+X.m.slice(5)-1]+' '+X.m.slice(0,4);
+const dl=r=>r.vo&&r.vd&&mi(r.vd)>mi(r.vo)?(mi(r.vd)-mi(r.vo))/60:0;
+// Souběžné akce v jednom dni se do součtu počítají jen jednou
+const soucet=()=>{const d={};R.filter(dl).forEach(r=>(d[r.d]??=[]).push([mi(r.vo),mi(r.vd)]));let s=0;for(const k in d){let e=-1;for(const[a,b]of d[k].sort((x,y)=>x[0]-y[0]))if(b>e){s+=b-Math.max(a,e);e=b}}return s/60};
+const UU={A:['účast','ok'],N:['neúčast','er'],U:['nepotvrzeno','wa']};
+const bezCasu=r=>r.u==='A'&&!r.od&&!dl(r)&&!r.nic;
+function text(){if(X.t==='p')return `SOUHLASÍM s plánem práce, ${X.j}.${pz.trim()?`\nPoznámka: ${pz.trim().replace(/\s+/g,' ')}`:''}`;
+ // Překrytý čas se v e-mailu uvede jen u první z akcí, aby součet seděl s formulářem
+ const Q=[];for(const r of R.filter(dl).sort((x,y)=>x.d.localeCompare(y.d)||x.vo.localeCompare(y.vo))){const p=Q.at(-1);if(p&&p.d===r.d&&r.vo<p.e){if(r.vd<=p.e){p.c+=' + '+r.c;continue}Q.push({d:r.d,a:p.e,e:r.vd,c:r.c})}else Q.push({d:r.d,a:r.vo,e:r.vd,c:r.c})}
+ const L=Q.map(r=>`${+r.d.slice(8)}. ${+r.d.slice(5,7)}. ${r.a}-${r.e} ${r.c}`);
+ return (L.length?L.join('\n'):'NIC')+`${pz.trim()?`\n\nPoznámka: ${pz.trim().replace(/\s+/g,' ')}`:''}\n\nPotvrzuji správnost výkazu, ${X.j}`}
+const odk=()=>`mailto:${KAM}?subject=${encodeURIComponent(X.s)}&body=${encodeURIComponent(text().replace(/\n/g,'\r\n'))}`;
+function form(){const v=X.t==='v',pk=R.filter(dl).reduce((a,r)=>a+dl(r),0)-soucet();
+ if(hot)return `<h1>Ještě jeden krok</h1><p>Otevřel se vám e-mail pro ${KAM} s vyplněným ${v?'výkazem':'potvrzením plánu'}. <b>Klepněte v něm na Odeslat.</b> Nic do něj nemusíte psát.</p><p><a class="p" href="${E(odk())}">Otevřít e-mail znovu</a></p><h2>E-mail se neotevřel?</h2><p>Zkopírujte text a pošlete ho jako odpověď na e-mail, ze kterého jste sem přišli.</p><pre id="tx">${E(text())}</pre><p><button id="kp">Zkopírovat text</button> <span id="kps" class="m" role="status"></span></p><p><button id="zp">Zpět na formulář</button></p>`;
+ return `<h1>${v?'Výkaz práce':'Plán práce'}, ${mt()}</h1><p class="m">${E(X.j)} · ${E(X.f)}</p>
+ <p>${v?'Tréninky a turnaje jsme předvyplnili podle vaší účasti v KIS. Zkontrolujte hodiny, a pokud něco nesedí, opravte je.':'Toto je váš plán práce podle nominací v KIS. Pokud některý termín nemůžete, nastavte prosím v KIS neúčast.'}</p>
+ ${R.map((r,i)=>{const h=dl(r),u=UU[r.u];return `<div class="r"><div><div><b>${dt(r.d)}${r.od?` ${r.od}–${r.do}`:r.nov?'':', celý den'}</b>${E(r.c)}<div class="m">${E(r.m)}</div>${u?`<span class="b ${u[1]}">V KIS: ${u[0]}</span>`:'<span class="b wa">přidáno</span>'}</div>
+ <div class="h"><b>${h?hh(h):v&&bezCasu(r)?'chybí čas':'–'}</b>${v?`${h&&(r.vo!==r.od||r.vd!==r.do)?`<span class="m">${r.vo}–${r.vd}</span><br>`:''}<button data-o="${i}" aria-expanded="${otv===i}">${h?'Upravit':'Vykázat'}</button>`:''}</div></div>
+ ${v&&otv===i?`<div class="ed"><label>Od<input type="time" id="eo" value="${r.vo||r.od||''}"></label><label>Do<input type="time" id="ed" value="${r.vd||r.do||''}"></label><button class="p" data-ul="${i}">Uložit</button><button data-ni="${i}">Nevykázat</button></div><p id="ee" class="m" role="alert" style="color:var(--er);margin:6px 0 0"></p>`:''}
+ ${v&&h&&u&&r.u!=='A'?'<p class="nt wa">V KIS tu nemáte potvrzenou účast. Hodiny můžete vykázat, příště ji prosím potvrďte předem i v KIS.</p>':''}</div>`}).join('')||'<p class="nt" style="background:var(--sf)">V KIS pro tento měsíc žádnou akci nemáte.</p>'}
+ ${v?`<div class="r">${otv==='n'?`<b>Další práce</b><div class="ed"><label>Den<input type="date" id="nd" min="${X.m}-01" max="${X.m}-${new Date(+X.m.slice(0,4),+X.m.slice(5),0).getDate()}" style="width:160px"></label><label>Od<input type="time" id="eo"></label><label>Do<input type="time" id="ed"></label></div><div class="ed"><label style="flex:1">Činnost<input id="nc" maxlength="80" style="width:100%"></label><button class="p" data-ul="n">Přidat</button></div><p id="ee" role="alert" class="m" style="color:var(--er);margin:6px 0 0"></p>`:'<button data-o="n">Přidat práci, která v KIS není</button>'}</div>`:''}
+ ${H.length?`<details><summary>Týmové akce, kde jste v KIS jako hráč (${H.length}), se nepočítají</summary>${H.map(r=>`<div class="r"><b>${dt(r.d)} ${r.od?`${r.od}–${r.do}`:''}</b>${E(r.c)}</div>`).join('')}${v?'<p class="m">Pokud jste na některé z nich trénovali, přidejte ji jako další práci.</p>':''}</details>`:''}
+ ${pk>0?`<p class="nt" style="background:var(--sf)">Některé akce se časově překrývají. Společný čas (${hh(pk)}) počítáme jen jednou.</p>`:''}
+ <h2><label for="pz">Poznámka</label></h2><textarea id="pz" maxlength="500">${E(pz)}</textarea>
+ <label class="ck"><input type="checkbox" id="ok" ${okk?'checked':''}><span>${v?'Potvrzuji, že jsem uvedené hodiny odpracoval/a.':`Potvrzuji, že jsem se s plánem práce na ${mt()} seznámil/a a souhlasím s ním.`}</span></label><p id="er" role="alert" style="color:var(--er)">${E(err)}</p>`}
+function draw(){if(!X){$('m').innerHTML='<h1>Odkaz není úplný</h1><p>Otevřete prosím formulář znovu tlačítkem v e-mailu od pro@draci.cz. Kdyby to nešlo, odpovězte na ten e-mail a napište nám.</p>';$('ft').hidden=true;return}
+ $('m').innerHTML=form();$('ft').hidden=!!hot;$('ft').innerHTML=hot?'':`<div><span><b>${hh(soucet())}</b><span class="m">${X.t==='v'?'vykázáno':'v plánu'}</span></span><button class="p" id="od">${X.t==='v'?'Odeslat výkaz':'Potvrdit plán'}</button></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='kp'){let k=0;try{await navigator.clipboard.writeText(text());k=1}catch(x){const g=getSelection();g.selectAllChildren($('tx'));k=document.execCommand('copy')}$('kps').textContent=k?'Zkopírováno':'Označte text a zkopírujte ho ručně.';return}
+ if(b.id==='zp')hot=0;
+ else if(b.id==='od'){const c=X.t==='v'?R.filter(bezCasu):[];err=c.length?`Doplňte prosím čas: ${c.map(r=>dt(r.d)+' '+r.c).join(', ')}. Pokud jste tam nepracovali, zvolte Vykázat a Nevykázat.`:!okk?'Zaškrtněte prosím potvrzení.':'';if(!err){hot=1;location.href=odk()}}
+ else if(d.o!=null){const n=d.o==='n'?'n':+d.o;otv=otv===n?null:n}
+ else if(d.ni!=null){const r=R[+d.ni];if(r.nov)R.splice(+d.ni,1);else{r.vo=r.vd='';r.nic=1}otv=null;err=''}
+ else if(d.ul!=null){const a=$('eo').value,z=$('ed').value;if(!a||!z||mi(z)<=mi(a)){$('ee').textContent='Vyplňte čas od a do.';return}
+  if(d.ul==='n'){const q=$('nd').value,c=$('nc').value.replace(/[\r\n]+/g,' ').trim();if(!q.startsWith(X.m+'-')||!c){$('ee').textContent=`Vyplňte den (${mt()}) a činnost.`;return}R.push({d:q,od:'',do:'',c,m:'',u:'',nov:1,vo:a,vd:z});R.sort((x,y)=>x.d.localeCompare(y.d)||(x.vo||x.od).localeCompare(y.vo||y.od))}else Object.assign(R[+d.ul],{vo:a,vd:z,nic:0});otv=null;err=''}
+ else return;draw();if(hot||b.id==='zp')scrollTo(0,0);else if(err&&b.id==='od')$('er').scrollIntoView({block:'center'})});
+document.addEventListener('input',e=>{if(e.target.id==='pz')pz=e.target.value;if(e.target.id==='ok')okk=e.target.checked});
+addEventListener('hashchange',()=>location.reload());
+cti();draw();
+</script></body></html>
